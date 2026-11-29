@@ -2,6 +2,7 @@ package br.upe.ui;
 
 import br.upe.controller.TarefaControlador;
 import br.upe.model.Tarefa;
+import br.upe.model.Prioridade;
 import br.upe.model.TarefaTableModel;
 
 import javax.swing.*;
@@ -24,6 +25,7 @@ import java.awt.event.MouseEvent;
 public class TelaPrincipal {
     private JPanel pnlMain;
     private JTextField txtDescricaoTarefa;
+    private JComboBox<Prioridade> cmbPrioridade;
     private JFormattedTextField txtDataVencimento;
     private JButton btnAdicionarTarefa;
     private JPanel pnlAdicionar;
@@ -38,6 +40,8 @@ public class TelaPrincipal {
         super();
         tarefas = new ArrayList<>();
         configurarCampoData();
+        cmbPrioridade.setModel(new DefaultComboBoxModel<>(Prioridade.values()));
+        cmbPrioridade.setSelectedItem(Prioridade.TRANQUILO);
         btnAdicionarTarefa.addActionListener(e -> adicionarTarefa(txtDescricaoTarefa.getText()));
         chkExibirFinalizadas.addActionListener(e -> {
             boolean selecionado = ((JCheckBox) e.getSource()).isSelected();
@@ -59,11 +63,13 @@ public class TelaPrincipal {
         }
         Tarefa tarefa = new Tarefa(texto, tarefas.size());
         tarefa.setDataVencimento(vencimento);
+        tarefa.setPrioridade((Prioridade) cmbPrioridade.getSelectedItem());
         controlador.adicionarTarefaAtiva(tarefa);
         tblTarefas.revalidate();
         tblTarefas.repaint();
         txtDescricaoTarefa.setText("");
         txtDataVencimento.setValue(null);
+        cmbPrioridade.setSelectedItem(Prioridade.TRANQUILO);
     }
     private void configurarCampoData() {
         try {
@@ -94,22 +100,25 @@ public class TelaPrincipal {
         tblTarefas = new JTable(controlador.getTarefaTableModel());
         tblTarefas.getColumnModel().getColumn(0).setMaxWidth(20);
         tblTarefas.getColumnModel().getColumn(2).setMaxWidth(80);
+        tblTarefas.getColumnModel().getColumn(3).setMinWidth(80);
+        tblTarefas.getColumnModel().getColumn(3).setMaxWidth(80);
+        tblTarefas.getColumnModel().getColumn(3).setCellRenderer(new PrioridadeRenderer());
 
 
         // ---- coluna da lixeira ----
-        tblTarefas.getColumnModel().getColumn(3).setMaxWidth(30);
+        tblTarefas.getColumnModel().getColumn(4).setMaxWidth(30);
         tblTarefas.setRowHeight(24);
 
         DefaultTableCellRenderer rendererLixeira = new DefaultTableCellRenderer();
         rendererLixeira.setHorizontalAlignment(SwingConstants.CENTER);
         rendererLixeira.setIcon(new ImageIcon(getClass().getResource("/lixeira.png")));
-        tblTarefas.getColumnModel().getColumn(3).setCellRenderer(rendererLixeira);
+        tblTarefas.getColumnModel().getColumn(4).setCellRenderer(rendererLixeira);
         tblTarefas.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 int linha = tblTarefas.rowAtPoint(e.getPoint());
                 int coluna = tblTarefas.columnAtPoint(e.getPoint());
-                if (linha >= 0 && coluna == 3) {
+                if (linha >= 0 && coluna == 4) {
                     controlador.removerTarefa(linha);
                 }
             }

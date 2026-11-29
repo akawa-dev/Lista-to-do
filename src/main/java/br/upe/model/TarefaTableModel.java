@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Vector;
 
@@ -28,7 +29,7 @@ public class TarefaTableModel extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return 4;
+        return 5;
     }
 
     @Override
@@ -38,6 +39,7 @@ public class TarefaTableModel extends AbstractTableModel {
             case 0 : return tarefa.isFinalizada();
             case 1 : return tarefa.getDescricao();
             case 2 : return tarefa.getDataVencimento() == null ? "" : tarefa.getDataVencimento().format(FORMATO_DATA);
+            case 3 : return tarefa.getPrioridade();
         }
         return null;
     }
@@ -47,7 +49,8 @@ public class TarefaTableModel extends AbstractTableModel {
             case 0 : return Boolean.class;
             case 1 : return String.class;
             case 2 : return String.class;
-            case 3 : return String.class;
+            case 3 : return Prioridade.class;
+            case 4 : return String.class;
         }
         return null;
     }
@@ -101,6 +104,11 @@ public class TarefaTableModel extends AbstractTableModel {
         } else {
             this.tarefasAtivas.removeAll(this.tarefasFinalizadas);
         }
+        this.ordenar();
+    }
+    public void ordenar() {
+        tarefasAtivas.sort(Comparator.comparing(Tarefa::getPrioridade)
+                .thenComparing(Tarefa::getDataVencimento, Comparator.nullsLast(Comparator.naturalOrder())));
         this.fireTableDataChanged();
     }
 

@@ -19,8 +19,9 @@ public class TarefaControlador {
 
     //Metodos de negocio
     public void adicionarTarefaAtiva(Tarefa tarefa) {
-        this.tarefaTableModel.getTarefasAtivas().add(tarefa);
+        this.tarefaTableModel.getTarefasAtivas().add(tarefa);this.tarefaTableModel.ordenar();
     }
+
 
     public void exibirFinalizadas(boolean exibir) {
         tarefaTableModel.setExibirFinalizadas(exibir);

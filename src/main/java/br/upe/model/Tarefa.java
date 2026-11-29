@@ -8,6 +8,7 @@ public class Tarefa {
     private LocalDate dataCriacao;
     private LocalDate dataFinalizacao;
     private LocalDate dataVencimento;
+    private Prioridade prioridade;
     private Boolean finalizada;
     private int ordem;
 
@@ -16,6 +17,7 @@ public class Tarefa {
         this.descricao = texto;
         this.ordem = ordem;
         this.finalizada = false;
+        this.prioridade = Prioridade.TRANQUILO;
     }
 
     public String getDescricao() {
@@ -48,6 +50,14 @@ public class Tarefa {
 
     public void setDataVencimento(LocalDate dataVencimento) {
         this.dataVencimento = dataVencimento;
+    }
+
+    public Prioridade getPrioridade() {
+        return prioridade;
+    }
+
+    public void setPrioridade(Prioridade prioridade) {
+        this.prioridade = prioridade;
     }
 
     public Boolean isFinalizada() {
