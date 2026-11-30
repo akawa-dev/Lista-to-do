@@ -9,13 +9,12 @@ public class Tarefa {
     private LocalDate dataFinalizacao;
     private LocalDate dataVencimento;
     private Prioridade prioridade;
+    private String tempoEstimado;
     private Boolean finalizada;
-    private int ordem;
 
-    public Tarefa(String texto, int ordem) {
+    public Tarefa(String descricao) {
+        this.descricao = descricao;
         this.dataCriacao = LocalDate.now();
-        this.descricao = texto;
-        this.ordem = ordem;
         this.finalizada = false;
         this.prioridade = Prioridade.TRANQUILO;
     }
@@ -60,19 +59,19 @@ public class Tarefa {
         this.prioridade = prioridade;
     }
 
+    public String getTempoEstimado() {
+        return tempoEstimado;
+    }
+
+    public void setTempoEstimado(String tempoEstimado) {
+        this.tempoEstimado = tempoEstimado;
+    }
+
     public Boolean isFinalizada() {
         return finalizada;
     }
 
     public void setFinalizada(Boolean finalizada) {
         this.finalizada = finalizada;
-    }
-
-    public int getOrdem() {
-        return ordem;
-    }
-
-    public void setOrdem(int ordem) {
-        this.ordem = ordem;
     }
 }

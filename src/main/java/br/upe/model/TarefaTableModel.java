@@ -1,20 +1,28 @@
 package br.upe.model;
 
 import javax.swing.table.AbstractTableModel;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Vector;
 
 public class TarefaTableModel extends AbstractTableModel {
-    public static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
-    private List<Tarefa> tarefasFinalizadas;
-    private List<Tarefa> tarefasAtivas;
 
+    public static final int COLUNA_FINALIZADA = 0;
+    public static final int COLUNA_DESCRICAO = 1;
+    public static final int COLUNA_VENCIMENTO = 2;
+    public static final int COLUNA_PRIORIDADE = 3;
+    public static final int COLUNA_TEMPO = 4;
+    public static final int COLUNA_LIXEIRA = 5;
+
+    private static final String[] NOMES_COLUNAS = {"", "Descrição", "Vencimento", "Prioridade", "Tempo", ""};
+
+    public static final DateTimeFormatter FORMATO_DATA =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+
+    private List<Tarefa> tarefasAtivas;
+    private List<Tarefa> tarefasFinalizadas;
     private boolean exibirFinalizadas;
 
     public TarefaTableModel() {
@@ -29,107 +37,115 @@ public class TarefaTableModel extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return 5;
+        return NOMES_COLUNAS.length;
     }
 
     @Override
-    public Object getValueAt(int rowIndex, int columnIndex) {
-        Tarefa tarefa = tarefasAtivas.get(rowIndex);
-        switch (columnIndex) {
-            case 0 : return tarefa.isFinalizada();
-            case 1 : return tarefa.getDescricao();
-            case 2 : return tarefa.getDataVencimento() == null ? "" : tarefa.getDataVencimento().format(FORMATO_DATA);
-            case 3 : return tarefa.getPrioridade();
+    public String getColumnName(int coluna) {
+        return NOMES_COLUNAS[coluna];
+    }
+
+    @Override
+    public Class<?> getColumnClass(int coluna) {
+        switch (coluna) {
+            case COLUNA_FINALIZADA:
+                return Boolean.class;
+            case COLUNA_PRIORIDADE:
+                return Prioridade.class;
+            default:
+                return String.class;
         }
-        return null;
-    }
-
-    public Class getColumnClass(int c) {
-        switch (c) {
-            case 0 : return Boolean.class;
-            case 1 : return String.class;
-            case 2 : return String.class;
-            case 3 : return Prioridade.class;
-            case 4 : return String.class;
-        }
-        return null;
     }
 
     @Override
-    public boolean isCellEditable(int rowIndex, int columnIndex) {
-        return columnIndex == 0 || columnIndex == 1;
-    }
-
-    @Override
-    public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
-        Tarefa tarefa = tarefasAtivas.get(rowIndex);
-        switch (columnIndex) {
-            case 0:
-                tarefa.setFinalizada((Boolean) aValue);
-                if (this.exibirFinalizadas) {
-                    if ((Boolean) aValue) {
-                        tarefasFinalizadas.add(tarefa);
-                    } else {
-                        tarefasFinalizadas.remove(tarefa);
-                    }
-                } else {
-                    if ((Boolean) aValue) {
-                        tarefasAtivas.remove(tarefa);
-                        tarefasFinalizadas.add(tarefa);
-                    }
+    public Object getValueAt(int linha, int coluna) {
+        Tarefa tarefa = tarefasAtivas.get(linha);
+        switch (coluna) {
+            case COLUNA_FINALIZADA:
+                return tarefa.isFinalizada();
+            case COLUNA_DESCRICAO:
+                return tarefa.getDescricao();
+            case COLUNA_VENCIMENTO:
+                if (tarefa.getDataVencimento() == null) {
+                    return "";
                 }
-                this.fireTableDataChanged();
+                return tarefa.getDataVencimento().format(FORMATO_DATA);
+            case COLUNA_PRIORIDADE:
+                return tarefa.getPrioridade();
+            case COLUNA_TEMPO:
+                if (tarefa.getTempoEstimado() == null) {
+                    return "Definir tempo";
+                }
+                return tarefa.getTempoEstimado();
+            default:
+                return null;
+        }
+    }
+
+    @Override
+    public boolean isCellEditable(int linha, int coluna) {
+        return coluna == COLUNA_FINALIZADA || coluna == COLUNA_DESCRICAO;
+    }
+
+    @Override
+    public void setValueAt(Object valor, int linha, int coluna) {
+        Tarefa tarefa = tarefasAtivas.get(linha);
+        switch (coluna) {
+            case COLUNA_FINALIZADA:
+                marcarFinalizada(tarefa, (Boolean) valor);
                 break;
-            case 1:
-                String novoTexto = aValue.toString().trim();
+            case COLUNA_DESCRICAO:
+                String novoTexto = valor.toString().trim();
                 if (!novoTexto.isEmpty()) {
                     tarefa.setDescricao(novoTexto);
-                    this.fireTableCellUpdated(rowIndex, columnIndex);
+                    fireTableCellUpdated(linha, coluna);
                 }
                 break;
         }
-
-    }
-    public void removerTarefa(int rowIndex) {
-        Tarefa tarefa = tarefasAtivas.remove(rowIndex);
-        tarefasFinalizadas.remove(tarefa);
-        this.fireTableRowsDeleted(rowIndex, rowIndex);
     }
 
-
-    public void setExibirFinalizadas(boolean selecionado) {
-        this.exibirFinalizadas = selecionado;
-        if (this.exibirFinalizadas) {
-            this.tarefasAtivas.addAll(this.tarefasFinalizadas);
+    private void marcarFinalizada(Tarefa tarefa, boolean finalizada) {
+        tarefa.setFinalizada(finalizada);
+        if (finalizada) {
+            tarefasFinalizadas.add(tarefa);
+            if (!exibirFinalizadas) {
+                tarefasAtivas.remove(tarefa);
+            }
         } else {
-            this.tarefasAtivas.removeAll(this.tarefasFinalizadas);
+            tarefasFinalizadas.remove(tarefa);
         }
-        this.ordenar();
+        fireTableDataChanged();
     }
-    public void ordenar() {
+
+    public void adicionarTarefa(Tarefa tarefa) {
+        tarefasAtivas.add(tarefa);
+        ordenar();
+    }
+
+    public void removerTarefa(int linha) {
+        Tarefa tarefa = tarefasAtivas.remove(linha);
+        tarefasFinalizadas.remove(tarefa);
+        fireTableRowsDeleted(linha, linha);
+    }
+
+    public void definirTempoEstimado(int linha, String tempo) {
+        tarefasAtivas.get(linha).setTempoEstimado(tempo);
+        fireTableCellUpdated(linha, COLUNA_TEMPO);
+    }
+
+    public void setExibirFinalizadas(boolean exibir) {
+        exibirFinalizadas = exibir;
+        if (exibir) {
+            tarefasAtivas.addAll(tarefasFinalizadas);
+        } else {
+            tarefasAtivas.removeAll(tarefasFinalizadas);
+        }
+        ordenar();
+    }
+
+    private void ordenar() {
         tarefasAtivas.sort(Comparator.comparing(Tarefa::getPrioridade)
                 .thenComparing(Tarefa::getDataVencimento, Comparator.nullsLast(Comparator.naturalOrder())));
-        this.fireTableDataChanged();
+        fireTableDataChanged();
     }
-
-    public List<Tarefa> getTarefasFinalizadas() {
-        return tarefasFinalizadas;
-    }
-
-    public void setTarefasFinalizadas(List<Tarefa> tarefasFinalizadas) {
-        this.tarefasFinalizadas = tarefasFinalizadas;
-    }
-
-    public List<Tarefa> getTarefasAtivas() {
-        return tarefasAtivas;
-    }
-
-    public void setTarefasAtivas(List<Tarefa> tarefasAtivas) {
-        this.tarefasAtivas = tarefasAtivas;
-    }
-
-    public boolean isExibirFinalizadas() {
-        return exibirFinalizadas;
-    }
-
 }

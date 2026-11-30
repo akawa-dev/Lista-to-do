@@ -9,31 +9,39 @@ import javax.swing.*;
 
 public class Main {
     public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> abrirJanela());
+    }
+
+    private static void abrirJanela() {
         FlatLightLaf.setup();
 
-        TelaPrincipal pnlMain = new TelaPrincipal();
+        TelaPrincipal tela = new TelaPrincipal();
 
         JFrame frame = new JFrame("ToDo");
+        frame.setJMenuBar(criarMenuTema());
+        frame.setContentPane(tela.getPnlMain());
+        frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
 
-        JMenuBar barra = new JMenuBar();
-        JMenu tema = new JMenu("Tema");
-        JCheckBoxMenuItem escuro = new JCheckBoxMenuItem("Modo escuro", false);
-        escuro.addActionListener(e -> {
-            if (escuro.isSelected()) {
+    private static JMenuBar criarMenuTema() {
+        JCheckBoxMenuItem modoEscuro = new JCheckBoxMenuItem("Modo escuro");
+        modoEscuro.addActionListener(e -> {
+            if (modoEscuro.isSelected()) {
                 FlatDarkLaf.setup();
             } else {
                 FlatLightLaf.setup();
             }
             FlatLaf.updateUI();
         });
-        tema.add(escuro);
-        barra.add(tema);
-        frame.setJMenuBar(barra);
 
-        frame.setContentPane(pnlMain.getPnlMain());
-        frame.pack();
-        frame.setVisible(true);
+        JMenu menuTema = new JMenu("Tema");
+        menuTema.add(modoEscuro);
 
-        frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        JMenuBar barra = new JMenuBar();
+        barra.add(menuTema);
+        return barra;
     }
 }
