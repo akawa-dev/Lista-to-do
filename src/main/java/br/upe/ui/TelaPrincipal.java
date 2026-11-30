@@ -19,6 +19,7 @@ import java.time.format.DateTimeParseException;
 
 public class TelaPrincipal {
 
+    private static final String MENSAGEM_DATA_INVALIDA = "Data inválida. Use dd/mm/aaaa ou deixe vazio.";
     private static final String[] OPCOES_TEMPO = {"Menos de 10 min", "15 min", "30 min", "1 hora", "2 horas"};
 
     private JPanel pnlMain;
@@ -53,9 +54,9 @@ public class TelaPrincipal {
 
         LocalDate vencimento;
         try {
-            vencimento = lerDataVencimento();
+            vencimento = TarefaTableModel.converterData(txtDataVencimento.getText());
         } catch (DateTimeParseException ex) {
-            JOptionPane.showMessageDialog(pnlMain, "Data inválida. Use dd/mm/aaaa ou deixe vazio.");
+            JOptionPane.showMessageDialog(pnlMain, MENSAGEM_DATA_INVALIDA);
             return;
         }
 
@@ -82,14 +83,6 @@ public class TelaPrincipal {
         }
         txtDataVencimento.setFocusLostBehavior(JFormattedTextField.PERSIST);
         txtDataVencimento.setHorizontalAlignment(JTextField.CENTER);
-    }
-
-    private LocalDate lerDataVencimento() {
-        String texto = txtDataVencimento.getText();
-        if (texto.replaceAll("[_/ ]", "").isEmpty()) {
-            return null;
-        }
-        return LocalDate.parse(texto, TarefaTableModel.FORMATO_DATA);
     }
 
     private void createUIComponents() {
@@ -122,11 +115,30 @@ public class TelaPrincipal {
         colunas.getColumn(TarefaTableModel.COLUNA_TEMPO).setCellRenderer(centralizado);
 
         colunas.getColumn(TarefaTableModel.COLUNA_PRIORIDADE).setCellRenderer(new PrioridadeRenderer());
+        colunas.getColumn(TarefaTableModel.COLUNA_PRIORIDADE)
+                .setCellEditor(new DefaultCellEditor(new JComboBox<>(Prioridade.values())));
+        colunas.getColumn(TarefaTableModel.COLUNA_VENCIMENTO).setCellEditor(criarEditorData());
 
         DefaultTableCellRenderer lixeira = new DefaultTableCellRenderer();
         lixeira.setHorizontalAlignment(SwingConstants.CENTER);
         lixeira.setIcon(new ImageIcon(getClass().getResource("/lixeira.png")));
         colunas.getColumn(TarefaTableModel.COLUNA_LIXEIRA).setCellRenderer(lixeira);
+    }
+
+    private DefaultCellEditor criarEditorData() {
+        return new DefaultCellEditor(new JTextField()) {
+            @Override
+            public boolean stopCellEditing() {
+                String texto = ((JTextField) getComponent()).getText();
+                try {
+                    TarefaTableModel.converterData(texto);
+                } catch (DateTimeParseException ex) {
+                    JOptionPane.showMessageDialog(pnlMain, MENSAGEM_DATA_INVALIDA);
+                    return false;
+                }
+                return super.stopCellEditing();
+            }
+        };
     }
 
     private void fixarLargura(TableColumn coluna, int largura) {
@@ -144,6 +156,15 @@ public class TelaPrincipal {
         if (coluna == TarefaTableModel.COLUNA_TEMPO) {
             mostrarOpcoesTempo(linha, e);
         } else if (coluna == TarefaTableModel.COLUNA_LIXEIRA) {
+            confirmarExclusao(linha);
+        }
+    }
+
+    private void confirmarExclusao(int linha) {
+        String descricao = (String) tblTarefas.getValueAt(linha, TarefaTableModel.COLUNA_DESCRICAO);
+        int resposta = JOptionPane.showConfirmDialog(pnlMain, "Apagar a tarefa \"" + descricao + "\"?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta == JOptionPane.YES_OPTION) {
             controlador.removerTarefa(linha);
         }
     }

@@ -1,6 +1,7 @@
 package br.upe.model;
 
 import javax.swing.table.AbstractTableModel;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
@@ -24,6 +25,13 @@ public class TarefaTableModel extends AbstractTableModel {
     private List<Tarefa> tarefasAtivas;
     private List<Tarefa> tarefasFinalizadas;
     private boolean exibirFinalizadas;
+
+    public static LocalDate converterData(String texto) {
+        if (texto == null || texto.replaceAll("[_/ ]", "").isEmpty()) {
+            return null;
+        }
+        return LocalDate.parse(texto.trim(), FORMATO_DATA);
+    }
 
     public TarefaTableModel() {
         tarefasAtivas = new ArrayList<>();
@@ -84,7 +92,10 @@ public class TarefaTableModel extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(int linha, int coluna) {
-        return coluna == COLUNA_FINALIZADA || coluna == COLUNA_DESCRICAO;
+        return coluna == COLUNA_FINALIZADA
+                || coluna == COLUNA_DESCRICAO
+                || coluna == COLUNA_VENCIMENTO
+                || coluna == COLUNA_PRIORIDADE;
     }
 
     @Override
@@ -100,6 +111,14 @@ public class TarefaTableModel extends AbstractTableModel {
                     tarefa.setDescricao(novoTexto);
                     fireTableCellUpdated(linha, coluna);
                 }
+                break;
+            case COLUNA_VENCIMENTO:
+                tarefa.setDataVencimento(converterData(valor.toString()));
+                ordenar();
+                break;
+            case COLUNA_PRIORIDADE:
+                tarefa.setPrioridade((Prioridade) valor);
+                ordenar();
                 break;
         }
     }
